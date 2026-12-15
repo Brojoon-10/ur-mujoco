@@ -285,7 +285,7 @@ def convert(assets: str, car: str, out: str, triangles: int = 40000, third_party
     os.makedirs(os.path.join(dst, "meshes"))
     meta = {"name": car, "frame": "x forward, y left, z up; origin on the floor under the rear-axle centre",
             "wheel_radius": WHEEL_RADIUS,
-            "source": {"repo": "unicorn-racing/sim-assets", "file": f"car/vehicles/UNICORN/{car}.usd",
+            "source": {"repo": "unicorn-racing/ur-sim-assets", "file": f"car/vehicles/UNICORN/{car}.usd",
                        "commit": subprocess.run(["git", "-C", assets, "rev-parse", "--short", "HEAD"], capture_output=True,
                                                 text=True).stdout.strip() or "unknown",
                        "sha256": hashlib.sha256(open(usd, "rb").read()).hexdigest(), "triangles_in": int(total)},
@@ -326,7 +326,7 @@ def convert(assets: str, car: str, out: str, triangles: int = 40000, third_party
 def notice(meta: dict, devices: dict, third_party: bool) -> str:
     src = meta["source"]
     lines = [f"car_{meta['name'].lower()}: the {meta['name']} car of sim-assets, converted by ur-mujoco tools/convert_car.py",
-             f"Source: unicorn-racing/sim-assets {src['commit']}, {src['file']} (sha256 {src['sha256']}).",
+             f"Source: unicorn-racing/ur-sim-assets {src['commit']}, {src['file']} (sha256 {src['sha256']}).",
              "", "What is here:",
              "- meshes/body_*.obj, meshes/*_wheel_*.obj: the chassis SRC_dw (body, arms, shocks, knuckles, wheels), made by",
              "  UNICORN Racing (HMCLab, UNIST), MIT License, as in sim-assets; welded, decimated, moved to the car frame."]
@@ -346,7 +346,7 @@ def notice(meta: dict, devices: dict, third_party: bool) -> str:
             where = " (drawn at the camera's new, provisional mount on the detection box)" if name == "camera" else ""
             lines.append(f"    {name}: a {d['shape']} with the outline and main colour of the {d['credit']}{where}.")
     lines += ["", "Terms of every sim-assets file and where it came from: sim-assets NOTICE.md and PROVENANCE.md",
-              "(https://github.com/unicorn-racing/sim-assets).", ""]
+              "(https://github.com/unicorn-racing/ur-sim-assets).", ""]
     return "\n".join(lines)
 
 

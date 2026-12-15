@@ -25,7 +25,7 @@ Files taken from other UNICORN Racing repositories (MIT):
 - Hokuyo settings (ur_mujoco/sensors/lidar.py) follow sim-isaac docs/STACK_CONTRACT.md; GL-5 settings follow the
   car's soslab_gl5_driver (unicorn-racing/SOSLAB_SDK).
 - The lab hall is not in this repository: tools/convert_hall.py makes it on your computer from sim-assets
-  (https://github.com/unicorn-racing/sim-assets, hall_v2/hall_v2_flat.usda and its textures; see its PROVENANCE.md and
+  (https://github.com/unicorn-racing/ur-sim-assets, hall_v2/hall_v2_flat.usda and its textures; see its PROVENANCE.md and
   NOTICE.md). hall.json records the sim-assets commit and the USD file's sha256.
 - Camera settings (ur_mujoco/sensors/camera.py) follow sim-isaac unicorn_sim/vehicles/UNICORN_5.py (640 x 480, 25 Hz,
   focal length 5 mm, horizontal aperture 20.955 mm, mount (0.316, 0, 0.051)); the near plane is 0.01 m here.
