@@ -117,7 +117,7 @@ def convert(assets: str, hall: str, out: str) -> str:
         n_mesh += 1
     commit = subprocess.run(["git", "-C", assets, "rev-parse", "--short", "HEAD"], capture_output=True, text=True).stdout.strip()
     meta = {"name": hall, "frame": "hall floor frame F: z up, metres, z = 0 is the floor",
-            "source": {"repo": "unicorn-racing/sim-assets", "file": f"{hall}/{hall}_flat.usda", "commit": commit or "unknown",
+            "source": {"repo": "unicorn-racing/ur-sim-assets", "file": f"{hall}/{hall}_flat.usda", "commit": commit or "unknown",
                        "sha256": hashlib.sha256(open(usd, "rb").read()).hexdigest()},
             "materials": {}, "meshes": []}
     for key, g in sorted(groups.items()):
