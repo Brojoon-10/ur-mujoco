@@ -23,7 +23,7 @@ RELEASES = "https://github.com/unicorn-racing/ur-mujoco/releases/download"
 HALLS = {
     "hall_v2": {
         "tag": "assets-hall_v2-2",
-        "file": "sim-lite-hall_v2-2.tar.gz",
+        "file": "ur-mujoco-hall_v2-2.tar.gz",
         "sha256": "3ad53c241047b2595b422608a2101f6d2be060d755d5992ce2634b317777486b",
         "source": "sim-assets ef997c4 hall_v2/hall_v2_flat.usda, converted by tools/convert_hall.py (double-sided triangles)",
         "manifest": "hall.json",
@@ -32,7 +32,7 @@ HALLS = {
 CARS = {
     "car_unicorn_5": {
         "tag": "assets-car_unicorn_5-3",
-        "file": "sim-lite-car_unicorn_5-3.tar.gz",
+        "file": "ur-mujoco-car_unicorn_5-3.tar.gz",
         "sha256": "9a5d11626f572571a1c89337e5fe2a5d376373badcaebb47f07a331753183d62",
         "source": "sim-assets c6ab69c (lite/detection-box) car/vehicles/UNICORN/UNICORN_5.usd + car/devices/detection_box, converted by tools/convert_car.py (about 41k triangles; closed detection box with the logo; camera and NUC as plain stand-ins, the camera on the box; no Mid-360)",
         "manifest": "car.json",

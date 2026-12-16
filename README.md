@@ -17,9 +17,7 @@
 </p>
 <!-- ur-header:end -->
 
-**In development.** (Renamed from sim-lite on 2026-12-09: `import sim_lite`, the `sim-lite` command and
-`SIM_LITE_ASSETS` still work for now; an existing `~/.local/share/sim-lite` is used if there is no `~/.local/share/ur-mujoco`.)
- A light version of [sim-isaac](https://github.com/unicorn-racing/sim-isaac): the same car model
+**In development.** A light version of [sim-isaac](https://github.com/unicorn-racing/sim-isaac): the same car model
 and sensors on any computer (CPU, Linux and macOS), with the interface of f1tenth_gym. Plain Python: no ROS.
 
 <p align="center"><img src="docs/oval_lap.gif" width="300" alt="one lap of the duct oval at 3.5 m/s, scan in red"></p>

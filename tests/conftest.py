@@ -9,4 +9,3 @@ if sys.platform.startswith("linux") and not os.environ.get("DISPLAY"):
 import tempfile  # noqa: E402
 
 os.environ["UR_MUJOCO_ASSETS"] = tempfile.mkdtemp(prefix="ur-mujoco-test-assets-")
-os.environ.pop("SIM_LITE_ASSETS", None)

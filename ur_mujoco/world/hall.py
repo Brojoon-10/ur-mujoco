@@ -17,14 +17,8 @@ from dataclasses import dataclass
 
 
 def assets_root() -> str:
-    """$UR_MUJOCO_ASSETS, else the old $SIM_LITE_ASSETS, else ~/.local/share/ur-mujoco (or the old ~/.local/share/sim-lite
-    if only that one exists: installs from before the rename keep working)."""
-    env = os.environ.get("UR_MUJOCO_ASSETS") or os.environ.get("SIM_LITE_ASSETS")
-    if env:
-        return env
-    share = os.path.join(os.path.expanduser("~"), ".local", "share")
-    new, old = os.path.join(share, "ur-mujoco"), os.path.join(share, "sim-lite")
-    return old if os.path.isdir(old) and not os.path.isdir(new) else new
+    """$UR_MUJOCO_ASSETS, else ~/.local/share/ur-mujoco."""
+    return os.environ.get("UR_MUJOCO_ASSETS") or os.path.join(os.path.expanduser("~"), ".local", "share", "ur-mujoco")
 
 
 @dataclass
