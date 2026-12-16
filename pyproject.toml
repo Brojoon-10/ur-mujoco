@@ -20,10 +20,9 @@ view = ["websockets>=13"]
 
 [project.scripts]
 ur-mujoco = "ur_mujoco.cli:main"
-sim-lite = "ur_mujoco.cli:main"   # old name, kept for a while
 
 [tool.setuptools.packages.find]
-include = ["ur_mujoco*", "sim_lite*"]
+include = ["ur_mujoco*"]
 
 [tool.setuptools.package-data]
 ur_mujoco = ["vehicle/params/*.yaml", "data/tracks/*/*", "data/textures/*", "viewer/static/*", "viewer/static/vendor/*"]

@@ -72,22 +72,3 @@ def test_released_archive_matches_the_pin():
     if not os.path.isfile(p):
         pytest.skip("no dist/ archive here")
     assert sha256_of(p) == HALLS["hall_v2"]["sha256"]
-
-
-def test_old_name_still_imports():
-    import importlib
-    import warnings
-    with warnings.catch_warnings():
-        warnings.simplefilter("ignore", DeprecationWarning)
-        old = importlib.import_module("sim_lite")
-        from sim_lite.vehicle import SingleTrackModel as Old  # noqa: F401
-    import ur_mujoco
-    from ur_mujoco.vehicle import SingleTrackModel
-    assert old.RaceEnv is ur_mujoco.RaceEnv and Old is SingleTrackModel
-
-
-def test_assets_root_old_env(monkeypatch, tmp_path):
-    from ur_mujoco.world.hall import assets_root
-    monkeypatch.delenv("UR_MUJOCO_ASSETS", raising=False)
-    monkeypatch.setenv("SIM_LITE_ASSETS", str(tmp_path))
-    assert assets_root() == str(tmp_path)
