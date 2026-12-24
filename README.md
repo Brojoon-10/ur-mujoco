@@ -49,7 +49,8 @@ pytest                         # about 10 s
 python examples/pure_pursuit.py --track hall_oval_v1 --speed 3.5 --gif lap.gif
 ```
 
-**Windows** (native, no WSL): the same commands in PowerShell, best in a virtual environment. Nothing to compile, rendering uses the normal
+**Windows** (native, no WSL): double-click `install_windows.bat`. It sets up both simulators and finds out by itself whether there is an NVIDIA card.
+By hand: the same commands in PowerShell, best in a virtual environment. Nothing to compile, rendering uses the normal
 graphics driver. Do not set `MUJOCO_GL`. [`srx8/`](srx8/INSTALL.md#windows-native-no-wsl) also needs the Microsoft C++ compiler.
 
 ```powershell
