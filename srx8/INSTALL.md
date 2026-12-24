@@ -59,6 +59,7 @@ $env:WORK = "C:\path\to\my_nodes"                         # set this BEFORE star
 python -m racing.ros.windows python3 /work/my_node.py
 ```
 
+- The car is shown in the browser, which opens by itself (`--no-browser`: only the address is printed). The page can only look; ROS drives.
 - `demo`, `bridge` and `stack` keep their terminal busy, and only one of them runs at a time. Ctrl+C ends it with its container.
 - The UNICORN racestack: `python -m racing.ros.windows stack-build` once (about 10 min and several GB, kept in the docker volume `ur-racestack`),
   then `python -m racing.ros.windows stack assets FLAT`, with a flat track from `racing.tracks`.

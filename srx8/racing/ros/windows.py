@@ -9,6 +9,8 @@ r"""ROS 2 on Windows: the simulator runs in Windows, ROS 2 Jazzy in a container 
     python -m racing.ros.windows stack-build                              once, long: the UNICORN racestack (~/ur-racestack on Linux)
     python -m racing.ros.windows stack ASSETS TRACK [arguments of racing.ros.sim]   the racestack drives the car, like run_stack.sh
 
+demo, bridge and stack show the car in the browser (--no-browser: print the address only).
+
 Env: IMAGE (ur-mujoco-ros:jazzy), PORT (47831), DOMAIN (87), OUT (logs), WORK (folder mounted at /work), SPEED (demo, 2.0 m/s),
 VMAX (stack, 3 m/s), SECONDS_RUN (stack, 90).
 
@@ -90,7 +92,7 @@ def session(container, nodes, sim_args, out):
         for name, process in running.items():
             if process.poll() is not None:
                 raise SystemExit(f"{name} stopped at once:\n{(out / f'{name}.log').read_text(encoding='utf-8')[-1500:]}")
-        sim = subprocess.Popen([sys.executable, "-u", "-m", "racing.ros.sim", *map(str, sim_args), "--port", str(container.port)], cwd=SRX)
+        sim = subprocess.Popen([sys.executable, "-u", "-m", "racing.ros.sim", "--view", *map(str, sim_args), "--port", str(container.port)], cwd=SRX)
         try:
             return sim.wait()
         except KeyboardInterrupt:                            # the simulator got the Ctrl+C too: let it print its summary

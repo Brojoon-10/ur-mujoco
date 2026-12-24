@@ -99,6 +99,8 @@ def main():
     a.add_argument("--friction", type=float, default=1.0)
     a.add_argument("--port", type=int, default=wire.PORT)
     a.add_argument("--device", default="cpu", help="Warp device of the LiDAR and IMU model")
+    a.add_argument("--view", action="store_true", help="show the cars in the browser (the page can only look: ROS drives)")
+    a.add_argument("--no-browser", action="store_true", help="with --view: do not open the page (it opens by itself on Windows)")
     a.add_argument("--trace", help="CSV file: time, true pose, speed, command, odometry of car 0")
     a = a.parse_args()
 
@@ -150,6 +152,12 @@ def main():
     trace = open(a.trace, "w") if a.trace else None
     if trace:
         trace.write("t,x,y,yaw,speed,progress,cmd_steer,cmd_speed,odom_x,odom_y,odom_yaw\n")
+    watch = None
+    if a.view:
+        from racing.viewer.session import Watch
+        watch = Watch(env, ["ROS"] + [a.rivals or f"ROS /car{i}" for i in range(1, K)], "track_wall", no_browser=a.no_browser)
+        if not a.no_browser:
+            watch.wait(8)
     k, t0 = 0, now()
     started = t0
     try:
@@ -182,6 +190,8 @@ def main():
                 action[1:] = rivals.act(o)
             obs, _, done = env.step(action)
             cmd = action.cpu().numpy().astype(float)
+            if watch:
+                watch.update(obs, action, done)
             k += 1
 
             stamp = t0 + k * env.dt                                    # pace to the wall clock
@@ -257,6 +267,8 @@ def main():
               exits=exits, odom_end=[round(float(v), 2) for v in odom[0]])), flush=True)
         if trace:
             trace.close()
+        if watch:
+            watch.stop()
         if ring is not None:
             os.unlink(conf["ring"])                                            # our own shared-memory file
         if images is not None:
