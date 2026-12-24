@@ -15,9 +15,9 @@ import argparse
 import json
 import math
 import os
+import signal
 import socket
 import sys
-import tempfile
 import time
 
 import mujoco
@@ -30,7 +30,6 @@ from racing.ros import wire
 from racing.ros.place import place
 
 SENSORS = ("lidar2d", "imu", "wheels")
-SHARED = tempfile.gettempdir() if sys.platform == "win32" else "/dev/shm"    # folder of the image ring
 
 if sys.platform == "win32":                      # time.time() has 16 ms steps there before Python 3.13: too coarse for 100 Hz
     now = lambda start=time.time() - time.perf_counter(): start + time.perf_counter()
@@ -103,6 +102,8 @@ def main():
     a.add_argument("--trace", help="CSV file: time, true pose, speed, command, odometry of car 0")
     a = a.parse_args()
 
+    if sys.platform == "win32":                  # test_ros.py stops this program with Ctrl+Break: Windows cannot send Ctrl+C to one program
+        signal.signal(signal.SIGBREAK, signal.default_int_handler)
     wp.set_device(a.device)
     K = a.race
     env = core.Env(a.assets, K, physics="cpu", sensors=SENSORS + tuple(a.camera), renderer="egl", res=tuple(a.res),
@@ -123,8 +124,13 @@ def main():
 
     env.step(torch.zeros(K, 2, device=sim.device))                  # first call compiles: keep it off the clock
     conf = mounts(env.specs, a.res, a.camera)
-    conf.update(cars=K, ring=os.path.join(SHARED, f"urrace_frames_{a.port}"), image_bytes=a.res[0] * a.res[1] * 4)
-    ring = wire.Ring(conf["ring"], conf["image_bytes"], create=True) if a.camera else None
+    ring = images = None
+    if sys.platform == "win32":
+        conf.update(cars=K, image_port=a.port)
+        images = wire.ImageServer(a.port) if a.camera else None
+    else:
+        conf.update(cars=K, ring=f"/dev/shm/urrace_frames_{a.port}", image_bytes=a.res[0] * a.res[1] * 4)
+        ring = wire.Ring(conf["ring"], conf["image_bytes"], create=True) if a.camera else None
     tx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     rx = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
     rx.bind(("127.0.0.1", a.port))
@@ -206,15 +212,19 @@ def main():
                 scan = obs["lidar2d"].cpu().numpy().astype(np.float32)
                 for i in range(K):
                     send(wire.SCAN, i, stamp, scan[i].tobytes())
-            if ring is not None and k % every_cam == 0:
+            if a.camera and k % every_cam == 0:
                 for name in a.camera:
                     image = obs[name].cpu().numpy()
                     for i in range(K):
                         if name == "rgb":
-                            slot, kind = ring.put(image[i, :, :, :3].tobytes()), wire.RGB
+                            data, kind = image[i, :, :, :3].tobytes(), wire.RGB
                         else:
                             mm = np.where(image[i] >= env.specs["depth"].get("far", 59.0), 0, image[i] * 1000)
-                            slot, kind = ring.put(mm.clip(0, 65535).astype(np.uint16).tobytes()), wire.DEPTH
+                            data, kind = mm.clip(0, 65535).astype(np.uint16).tobytes(), wire.DEPTH
+                        if images is not None:
+                            images.put(kind, i, stamp, a.res[1], a.res[0], data)
+                            continue
+                        slot = ring.put(data)
                         send(kind, i, stamp, np.array([slot, a.res[1], a.res[0]], np.int32).tobytes())
             if k % round(1.0 / env.dt) == 1:
                 tx.sendto(wire.pack_json(wire.CONFIG, conf), ("127.0.0.1", a.port + 1))
@@ -248,11 +258,9 @@ def main():
         if trace:
             trace.close()
         if ring is not None:
-            ring.close()
-            try:
-                os.unlink(conf["ring"])                                        # our own shared-memory file
-            except PermissionError:                                            # Windows: the ROS node still has it open. The next start uses it again
-                pass
+            os.unlink(conf["ring"])                                            # our own shared-memory file
+        if images is not None:
+            images.close()
         env.close()
 
 

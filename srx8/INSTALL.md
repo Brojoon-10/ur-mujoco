@@ -22,8 +22,8 @@ with `MUJOCO_EGL_DEVICE_ID` (`1` on our test computer).
 
 ## Windows (native, no WSL)
 
-Tested on Windows 11 with Python 3.12, Visual Studio Build Tools 2022 and an AMD Radeon 860M: physics, LiDAR and learning on the CPU, cameras on the GPU
-through OpenGL. Not tested with an NVIDIA card.
+Tested on Windows 11 with Python 3.12 and Visual Studio Build Tools 2022, on two computers: an AMD Radeon 860M (physics, LiDAR and learning on the CPU,
+cameras on the GPU through OpenGL) and an NVIDIA RTX 5080 (Warp physics and the `optix` camera on the GPU).
 
 ```powershell
 winget install Microsoft.VisualStudio.2022.BuildTools --override "--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --includeRecommended"
@@ -33,13 +33,38 @@ python -m racing.viewer.drive assets
 ```
 
 - The compiler is found by itself, no special command prompt needed. The CPU physics is compiled at the first start (`build\car_cpu_*.dll`).
-- `renderer="egl"` means "MuJoCo's OpenGL": on Windows it uses the normal graphics driver (GLFW). Do not set `MUJOCO_GL`. OpenGL needs a desktop
-  session: over SSH there may be none.
+- `renderer="egl"` means "MuJoCo's OpenGL": on Windows it uses the normal graphics driver (GLFW). Do not set `MUJOCO_GL`. OpenGL needs a graphics
+  driver; over SSH it worked on the RTX 5080 with a user logged in at the computer.
 - **NVIDIA:** `requirements.txt` installs torch without CUDA on Windows, but Warp finds the GPU, and the two must match. Install torch with CUDA after it:
   `pip install torch==2.15.0 --force-reinstall --no-deps --index-url https://download.pytorch.org/whl/cu134`
+  For the `optix` camera also `pip install warp-optix==0.4.0`.
 - Videos: `winget install Gyan.FFmpeg`.
-- ROS 2: the simulator side (`python -m racing.ros.sim`) runs on Windows. The scripts `run_demo.sh`, `run_stack.sh` and `test_ros` need Linux (docker with
-  host networking). Without ROS use the `external` driver, with a Python or C++ client.
+
+### ROS 2 on Windows
+
+As on Linux: the simulator runs natively, ROS 2 Jazzy in a docker container. `racing.ros.windows` replaces the `.sh` files.
+
+```powershell
+winget install Docker.DockerDesktop                        # then start it and wait for "Engine running" (its engine uses WSL 2 internally)
+python -m racing.ros.windows build                         # once: the ROS 2 image, about 1.3 GB
+python -m racing.ros.windows demo assets                   # one lap through ROS 2
+python -m racing.ros.windows bridge assets --camera rgb    # only the simulator and its topics: drive it with your own node
+```
+
+In a second terminal, while it runs:
+
+```powershell
+python -m racing.ros.windows ros2 topic list
+$env:WORK = "C:\path\to\my_nodes"                         # set this BEFORE starting `bridge`: the folder appears as /work in the container
+python -m racing.ros.windows python3 /work/my_node.py
+```
+
+- `demo`, `bridge` and `stack` keep their terminal busy, and only one of them runs at a time. Ctrl+C ends it with its container.
+- The UNICORN racestack: `python -m racing.ros.windows stack-build` once (about 10 min and several GB, kept in the docker volume `ur-racestack`),
+  then `python -m racing.ros.windows stack assets FLAT`, with a flat track from `racing.tracks`.
+- Use PowerShell: Git Bash rewrites arguments such as `/work/...` and `/scan`.
+- ROS nodes must run in this container. It has its own network, so nodes elsewhere (WSL, another computer) do not see its topics.
+- Without ROS use the `external` driver, with a Python or C++ client.
 
 ## AMD (experimental)
 

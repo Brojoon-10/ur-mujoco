@@ -233,7 +233,7 @@ def _egl_worker(m, spec, lo, hi, n, names, conn, rgb, depth, spp, shadows, hubs,
     os.environ["MUJOCO_GL"] = gl
     if sys.platform == "win32":                                            # Ctrl+C reaches every process of the console: only the main one may act on it
         import signal
-        signal.signal(signal.SIGINT, signal.SIG_IGN)
+        signal.signal(signal.SIGINT, signal.SIG_IGN); signal.signal(signal.SIGBREAK, signal.SIG_IGN)
     import mujoco
     shm = {k: shared_memory.SharedMemory(name=v) for k, v in names.items()}; W, H = spec["width"], spec["height"]
     pose = np.ndarray((n, 17), np.float32, shm["pose"].buf); img = np.ndarray((n, H, W, 4), np.uint8, shm["img"].buf) if rgb else None; dep = np.ndarray((n, H, W), np.float32, shm["dep"].buf) if depth else None
