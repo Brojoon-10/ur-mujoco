@@ -16,6 +16,9 @@ from task import Task
 NOISE = dict(lidar=dict(sigma=.01, dropout=.005), motion=dict(accel=.05, accel_bias=.05, gyro=.01, gyro_bias=.005, wheel=.02, wheel_scale=.01), camera=dict(gain=.2, pixel=4., depth_k=.004, depth_drop=.01))
 
 
+def fast_physics(): return "cpu" if wp.get_device().is_cpu else "warp"          # for learning: without a GPU the C++ physics is about 20 times faster
+
+
 class Env:
     def __init__(self, folder, n, physics="warp", sensors=(), renderer="warp", res=(64, 64), spp=1, shadows=False, noise=False, lidar="auto",
                  substeps=25, max_steps=400, random_start=True, scene="track", threads=None, procs=None, specs=None, seed=0, graph=True,

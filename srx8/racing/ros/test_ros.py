@@ -44,6 +44,8 @@ def main():
     a.add_argument("assets")
     a.add_argument("--track")
     a = a.parse_args()
+    if sys.platform == "win32":
+        raise SystemExit("this test needs docker with Linux host networking: run it on Linux")
     domain = bash("echo $DOMAIN").strip()
     image = bash("echo $IMAGE").strip()
     port, tag = 47841, f"urrace-test-{os.getpid()}"

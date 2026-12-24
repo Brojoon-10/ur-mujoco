@@ -38,7 +38,7 @@ class Session:
         self.scene = scene or ("track_wall" if any(d.scene == "track_wall" for d in drivers) else "track")
         camera = dict(procs=1) if {"rgb", "depth"} & set(self.sensors) else {}
         # physics on the CPU: a few cars only, and single cars can be put back (reset key)
-        # the camera worker processes must not get Ctrl+C themselves: they start while it is ignored
+        # the camera worker processes must not get Ctrl+C themselves: they start while it is ignored (on Windows they do it themselves, see sensors.py)
         main = threading.current_thread() is threading.main_thread()
         before = signal.signal(signal.SIGINT, signal.SIG_IGN) if main else None
         self.env = core.Env(assets, n, physics="cpu", sensors=self.sensors, renderer="egl", res=res, scene=self.scene, noise=noise,

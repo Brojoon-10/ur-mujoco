@@ -52,3 +52,7 @@ class Ring:
 
     def get(self, k, nbytes):
         return self.map[k * self.size:k * self.size + nbytes]
+
+    def close(self):
+        self.map.close()
+        self.file.close()
