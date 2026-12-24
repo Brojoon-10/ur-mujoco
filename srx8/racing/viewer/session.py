@@ -251,7 +251,7 @@ class Session:
             human.control(message)
         return None
 
-    def run(self, host, port=None, extra_pages=None, mode="live"):
+    def run(self, host, port=None, extra_pages=None, mode="live", no_browser=True):
         """Serve the page and step in real time until Ctrl+C."""
         http_port, ws_port = common.free_ports(host, 2, port)
         env = self.env
@@ -264,6 +264,7 @@ class Session:
         sockets = serve(self._client, host, ws_port, compression=None)
         threading.Thread(target=sockets.serve_forever, daemon=True).start()
         print(f"open {common.url(host, http_port)}   (websocket port {ws_port}, Ctrl+C to stop)", flush=True)
+        common.show(host, http_port, no_browser)
         next_time, number, spent = time.perf_counter(), 0, self.dt
         try:
             while not self.stopped:

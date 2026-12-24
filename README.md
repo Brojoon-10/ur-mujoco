@@ -55,6 +55,7 @@ graphics driver. Do not set `MUJOCO_GL`. [`srx8/`](srx8/INSTALL.md#windows-nativ
 ```powershell
 py -3.12 -m venv $HOME\venvs\ur-mujoco; & $HOME\venvs\ur-mujoco\Scripts\Activate.ps1
 pip install -e ".[test,viz,view]"
+ur-mujoco view          # opens the browser by itself (--no-browser: not); runs until Ctrl+C
 ```
 
 ## Drive
